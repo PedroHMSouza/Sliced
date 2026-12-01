@@ -55,4 +55,41 @@ class ProgramRulesTest {
             assertTrue(e.id, e.primary.isNotEmpty())
         }
     }
+
+    // ---------- Ordem da semana ----------
+
+    @Test fun moveTreino_swapsPositionAndKeepsDaysOnPositions() {
+        val p = ProgramRules.moveTreino(StaticProgram.toProgram(), "B", -1)
+        assertEquals(listOf("B", "A", "C", "D", "E"), p.order)
+        assertEquals(listOf("Segunda", "Terça", "Quarta", "Quinta", "Sexta"), p.treinos.map { it.day })
+        assertEquals("Segunda", p.treino("B")!!.day)
+        assertEquals("Terça", p.treino("A")!!.day)
+        // Os exercícios vão junto com o treino.
+        assertEquals(StaticProgram.treino("B")!!.exercises, p.treino("B")!!.exercises)
+    }
+
+    @Test fun moveTreino_customDaysStayWithTheSlot() {
+        val base = ProgramRules.updateTreino(StaticProgram.toProgram(), "E") { it.copy(day = "Sábado") }
+        val p = ProgramRules.moveTreino(base, "D", 1) // D desce para o lugar do E
+        assertEquals(listOf("A", "B", "C", "E", "D"), p.order)
+        assertEquals("Sábado", p.treino("D")!!.day)
+        assertEquals("Quinta", p.treino("E")!!.day)
+    }
+
+    @Test fun moveTreino_outOfBoundsDoesNothing() {
+        val p = StaticProgram.toProgram()
+        assertEquals(p, ProgramRules.moveTreino(p, "A", -1))
+        assertEquals(p, ProgramRules.moveTreino(p, "E", 1))
+        assertEquals(p, ProgramRules.moveTreino(p, "Z", 1))
+    }
+
+    @Test fun reorderedProgram_drivesNextTreinoAndWeekdayFallback() {
+        // Segunda fez pernas (B): com B em 1º, o próximo depois de B é A.
+        val p = ProgramRules.moveTreino(StaticProgram.toProgram(), "B", -1)
+        val monday = java.time.LocalDate.of(2026, 11, 30)
+        val didB = listOf(com.pedrohmsouza.sliced.SampleData.session("B", monday, emptyList()))
+        assertEquals("A", WorkoutRules.nextTreino(didB, monday, p))
+        // Sem histórico, segunda sugere o treino de segunda da nova ordem.
+        assertEquals("B", WorkoutRules.nextTreino(emptyList(), monday, p))
+    }
 }

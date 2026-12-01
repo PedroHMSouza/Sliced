@@ -14,6 +14,7 @@ import com.pedrohmsouza.sliced.model.LibraryExercise
 import com.pedrohmsouza.sliced.model.Muscle
 import com.pedrohmsouza.sliced.model.RecordType
 import com.pedrohmsouza.sliced.model.StaticProgram
+import com.pedrohmsouza.sliced.model.toProgram
 import com.pedrohmsouza.sliced.ui.body.BodyScreen
 import com.pedrohmsouza.sliced.ui.body.BodyViewModel
 import com.pedrohmsouza.sliced.ui.components.BackTopBar
@@ -86,12 +87,15 @@ class NewScreensScreenshotTest {
     }
 
     @Test fun editProgram() {
-        val st = ProgramEditUiState(loading = false, treinos = StaticProgram.treinos, selected = "B")
+        // Pernas (B) subiu para segunda-feira.
+        val reordered = com.pedrohmsouza.sliced.domain.ProgramRules.moveTreino(StaticProgram.toProgram(), "B", -1)
+        val st = ProgramEditUiState(loading = false, treinos = reordered.treinos, selected = "B")
         val actions = object : ProgramEditActions {
             override fun select(treinoId: String) {}
             override fun rename(name: String) {}
             override fun setDay(day: String) {}
             override fun move(exerciseId: String, delta: Int) {}
+            override fun moveTreino(treinoId: String, delta: Int) {}
             override fun openExercise(exerciseId: String?) {}
         }
         shoot("edit_program") {

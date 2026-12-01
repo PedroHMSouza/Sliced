@@ -151,6 +151,10 @@
     <!-- Editar ficha -->
     <string name="edit_program_title">Editar ficha</string>
     <string name="edit_treino_name">Nome do treino</string>
+    <string name="edit_order_title">Ordem da semana</string>
+    <string name="edit_order_hint">A sequência dos treinos e o dia de cada um. Ao subir ou descer um treino, ele fica com o dia da nova posição, e o \"Próximo\" passa a seguir esta ordem.</string>
+    <string name="edit_order_up">Subir Treino %1$s, %2$s</string>
+    <string name="edit_order_down">Descer Treino %1$s, %2$s</string>
     <string name="edit_treino_day">Dia da semana</string>
     <string name="edit_exercises">Exercícios</string>
     <string name="edit_add_exercise">+ Adicionar exercício</string>

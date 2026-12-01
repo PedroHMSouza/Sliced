@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -55,6 +56,7 @@ interface ProgramEditActions {
     fun rename(name: String)
     fun setDay(day: String)
     fun move(exerciseId: String, delta: Int)
+    fun moveTreino(treinoId: String, delta: Int)
     fun openExercise(exerciseId: String?)
 }
 
@@ -68,6 +70,7 @@ fun ProgramEditScreen(state: ProgramEditUiState, actions: ProgramEditActions, co
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
+        item(key = "order") { WeekOrderCard(state, actions) }
         item(key = "plates") {
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.SpaceBetween) {
                 state.treinos.forEach { tr ->
@@ -136,5 +139,45 @@ fun ProgramEditScreen(state: ProgramEditUiState, actions: ProgramEditActions, co
             }
         }
         item(key = "note") { StoreNote(stringResource(R.string.edit_note)) }
+    }
+}
+
+/**
+ * "Ordem da semana": a sequência dos treinos (A → B → ...) e o dia de cada um.
+ * Subir um treino troca de lugar com o de cima, e cada um fica com o dia da nova posição.
+ * Ex.: fez pernas (B) na segunda? Suba o B: ele vira o treino de segunda e o próximo da fila.
+ */
+@Composable
+private fun WeekOrderCard(state: ProgramEditUiState, actions: ProgramEditActions) {
+    val c = SlicedTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionTitle(stringResource(R.string.edit_order_title))
+        Text(stringResource(R.string.edit_order_hint), style = SlicedTheme.type.small, color = c.muted)
+        Card {
+            state.treinos.forEachIndexed { i, t ->
+                if (i > 0) Line()
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        t.day.take(3).uppercase(), style = SlicedTheme.type.tiny, color = c.muted,
+                        modifier = Modifier.width(34.dp),
+                    )
+                    Plate(t.id, size = PlateSize.Small)
+                    Text(t.name, style = SlicedTheme.type.body.copy(fontSize = 15.sp), color = c.fg, modifier = Modifier.weight(1f), maxLines = 1)
+                    IconButton({ actions.moveTreino(t.id, -1) }, enabled = i > 0) {
+                        Icon(SlicedIcons.Up, stringResource(R.string.edit_order_up, t.id, t.name), tint = if (i > 0) c.fg else c.line, modifier = Modifier.size(20.dp))
+                    }
+                    IconButton({ actions.moveTreino(t.id, 1) }, enabled = i < state.treinos.lastIndex) {
+                        Icon(
+                            SlicedIcons.Down, stringResource(R.string.edit_order_down, t.id, t.name),
+                            tint = if (i < state.treinos.lastIndex) c.fg else c.line, modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }

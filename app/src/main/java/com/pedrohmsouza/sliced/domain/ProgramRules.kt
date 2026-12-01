@@ -39,6 +39,21 @@ object ProgramRules {
         t.copy(exercises = list)
     }
 
+    /**
+     * Muda a posição do treino na sequência (−1 sobe, +1 desce). Os dias da semana ficam
+     * presos às posições: quem sobe para o 1º lugar passa a ser o treino de segunda (ou do dia
+     * que estava ali), e o treino que estava lá fica com o dia de quem subiu.
+     */
+    fun moveTreino(p: Program, treinoId: String, delta: Int): Program {
+        val from = p.treinos.indexOfFirst { it.id == treinoId }
+        val to = from + delta
+        if (from < 0 || to !in p.treinos.indices) return p
+        val days = p.treinos.map { it.day }
+        val list = p.treinos.toMutableList()
+        list.add(to, list.removeAt(from))
+        return p.copy(treinos = list.mapIndexed { i, t -> t.copy(day = days[i]) })
+    }
+
     /** "Rosca Scott" → "rosca-scott-k3x9": legível e sem colisão com ids já usados. */
     fun newExerciseId(name: String, taken: Set<String>, random: Random = Random.Default): String {
         val base = slug(name).ifEmpty { "exercicio" }.take(40)

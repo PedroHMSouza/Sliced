@@ -105,6 +105,8 @@
     <string name="msg_saved">Treino %1$s salvo · %2$d min</string>
     <string name="msg_save_failed">Não foi possível salvar agora. Seu treino continua aqui; tente de novo em instantes.</string>
     <string name="msg_discarded">Treino descartado</string>
+    <string name="msg_auto_finished">O Treino %1$s ficou aberto por mais de 12 h e foi finalizado sozinho com %2$d h de duração.</string>
+    <string name="msg_auto_discarded">O Treino %1$s ficou aberto por mais de 12 h sem séries marcadas e foi descartado.</string>
     <string name="msg_deleted">Treino apagado</string>
     <string name="msg_delete_failed">Não foi possível apagar agora. Tente de novo.</string>
 
@@ -149,6 +151,10 @@
     <!-- Editar ficha -->
     <string name="edit_program_title">Editar ficha</string>
     <string name="edit_treino_name">Nome do treino</string>
+    <string name="edit_order_title">Ordem da semana</string>
+    <string name="edit_order_hint">A sequência dos treinos e o dia de cada um. Ao subir ou descer um treino, ele fica com o dia da nova posição, e o \"Próximo\" passa a seguir esta ordem.</string>
+    <string name="edit_order_up">Subir Treino %1$s, %2$s</string>
+    <string name="edit_order_down">Descer Treino %1$s, %2$s</string>
     <string name="edit_treino_day">Dia da semana</string>
     <string name="edit_exercises">Exercícios</string>
     <string name="edit_add_exercise">+ Adicionar exercício</string>

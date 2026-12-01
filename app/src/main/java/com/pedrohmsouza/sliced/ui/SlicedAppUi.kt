@@ -93,7 +93,8 @@ fun SlicedAppUi() {
     LaunchedEffect(Unit) {
         if (!resumed) {
             resumed = true
-            if (container.drafts.draft.first() != null) nav.navigate(WorkoutRoute)
+            container.activeWorkout.loaded.first { it }
+            if (container.activeWorkout.draft.value != null) nav.navigate(WorkoutRoute)
         }
     }
 
@@ -199,6 +200,7 @@ fun SlicedAppUi() {
                         override fun select(treinoId: String) = vm.select(treinoId)
                         override fun rename(name: String) = vm.rename(name)
                         override fun setDay(day: String) = vm.setDay(day)
+                        override fun moveTreino(treinoId: String, delta: Int) = vm.moveTreino(treinoId, delta)
                         override fun move(exerciseId: String, delta: Int) = vm.move(exerciseId, delta)
                         override fun openExercise(exerciseId: String?) {
                             nav.navigate(EditExerciseRoute(vm.uiState.value.selected, exerciseId)) { launchSingleTop = true }

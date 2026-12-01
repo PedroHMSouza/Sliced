@@ -48,6 +48,9 @@ class ProgramEditViewModel(
 
     fun setDay(day: String) = edit { ProgramRules.updateTreino(it, selected.value) { t -> t.copy(day = day) } }
 
+    /** Muda a posição do treino na semana; os dias ficam presos às posições. */
+    fun moveTreino(treinoId: String, delta: Int) = edit { ProgramRules.moveTreino(it, treinoId, delta) }
+
     fun move(exerciseId: String, delta: Int) = edit { ProgramRules.moveExercise(it, selected.value, exerciseId, delta) }
 
     private fun edit(transform: (Program) -> Program) {

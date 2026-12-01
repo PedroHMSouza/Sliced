@@ -17,11 +17,12 @@ App Android nativo para registrar treinos de musculação: carga e repetições 
 ## Funcionalidades
 
 - **Treinos**: semana atual (Seg–Dom) com o treino feito em cada dia, a ficha A–E com o **próximo** treino já aberto. Tocar num exercício mostra a foto do movimento, os músculos e a dica.
-- **Editar ficha**: nome e dia de cada treino; adicionar, remover e reordenar exercícios; mudar séries, faixa de reps, descanso, tipo, dica e músculos. Renomear não quebra o histórico (as séries ficam ligadas ao exercício por um id, não pelo nome).
+- **Editar ficha**: **ordem da semana** (subir/descer um treino troca o dia dele e o "Próximo" segue a nova ordem); nome e dia de cada treino; adicionar, remover e reordenar exercícios; mudar séries, faixa de reps, descanso, tipo, dica e músculos. Renomear não quebra o histórico (as séries ficam ligadas ao exercício por um id, não pelo nome).
 - **Fotos dos movimentos**: 76 exercícios com fotos de início e fim do movimento, que se alternam como um GIF. Dá para trocar pela sua própria foto ou GIF da galeria.
 - **Treino em andamento**: tabela de séries com o que você fez da **última vez**; ao tocar ✓, os campos vazios são preenchidos com os valores anteriores e o descanso começa. A etiqueta **Subir carga** aparece quando todas as séries da última vez bateram o topo da faixa (dupla progressão).
 - **Timer de descanso**: barra fixa com −15 / +15 / Pular. Com o celular bloqueado, uma notificação mostra a contagem e toca/vibra no fim.
 - **Nada se perde**: o treino em andamento é salvo a cada toque e sobrevive a fechar o app ou reiniciar o celular.
+- **Treino esquecido aberto**: 12 h depois do início ele é finalizado sozinho e entra no histórico com 3 h de duração (só as séries marcadas; sem nenhuma, é descartado).
 - **Histórico**: dias treinados no mês, calendário com a anilha do treino em cada dia e os dias da semana em que cada treino foi feito; gráfico da maior carga por treino e detalhes de cada sessão.
 - **Corpo**: boneco de frente e de costas que vai sendo pintado conforme você treina cada músculo na semana (cada série conta 1 para os músculos principais e ½ para os secundários), com a lista de séries por músculo e as semanas anteriores.
 - Tema claro e escuro, textos em português, alvos de toque de 48 dp.

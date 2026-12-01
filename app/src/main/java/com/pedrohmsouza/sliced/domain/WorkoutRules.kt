@@ -164,6 +164,25 @@ object WorkoutRules {
 
     fun durationMin(startedAt: Long, now: Long): Int = max(1, ((now - startedAt) / 60_000.0).roundToInt())
 
+    // ---------- Treino esquecido aberto ----------
+
+    /** Depois de 12 h do início, um treino não finalizado é fechado sozinho. */
+    const val AUTO_FINISH_AFTER_MS = 12 * 60 * 60_000L
+
+    /** ...e entra no histórico com 3 h de duração (o tempo real até alguém notar não diz nada). */
+    const val AUTO_FINISH_DURATION_MIN = 180
+
+    fun isExpired(draft: Draft, now: Long): Boolean = now - draft.startedAt >= AUTO_FINISH_AFTER_MS
+
+    /**
+     * Sessão de um treino fechado automaticamente: as séries marcadas, com duração de 3 h.
+     * Sem nenhuma série marcada não há o que guardar (devolve null e o rascunho é descartado).
+     */
+    fun autoFinishSession(draft: Draft, program: ProgramSource, zone: ZoneId = ZoneId.systemDefault()): Session? {
+        if (progress(draft).done == 0) return null
+        return buildSession(draft, draft.startedAt + AUTO_FINISH_DURATION_MIN * 60_000L, program, zone)
+    }
+
     /** Converte o rascunho em sessão: só séries marcadas; exercícios vazios e sem anotação saem. */
     fun buildSession(draft: Draft, now: Long, program: ProgramSource, zone: ZoneId = ZoneId.systemDefault()): Session {
         val exercises = draft.exercises.map { e ->

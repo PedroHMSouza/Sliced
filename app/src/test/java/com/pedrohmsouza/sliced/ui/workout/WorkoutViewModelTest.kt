@@ -1,6 +1,7 @@
 package com.pedrohmsouza.sliced.ui.workout
 
 import com.pedrohmsouza.sliced.SampleData
+import com.pedrohmsouza.sliced.data.ActiveWorkout
 import com.pedrohmsouza.sliced.data.InMemoryDraftRepository
 import com.pedrohmsouza.sliced.data.InMemorySessionRepository
 import com.pedrohmsouza.sliced.domain.WorkoutRules
@@ -46,7 +47,8 @@ class WorkoutViewModelTest {
         )
         val rest = FakeRest()
         var clock = 1_000_000L
-        val vm = WorkoutViewModel(flowOf(StaticProgram), sessions, drafts, UserMessages(), rest, { clock }, scope.backgroundScope)
+        val active = ActiveWorkout(drafts, sessions, flowOf(StaticProgram), { clock }, scope.backgroundScope)
+        val vm = WorkoutViewModel(flowOf(StaticProgram), sessions, active, UserMessages(), rest, { clock })
     }
 
     @Test fun checkEmptySet_copiesPreviousValuesAndStartsRest() = runTest(dispatcher) {

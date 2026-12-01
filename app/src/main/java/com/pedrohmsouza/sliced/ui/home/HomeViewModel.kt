@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.pedrohmsouza.sliced.data.DraftRepository
+import com.pedrohmsouza.sliced.data.ActiveWorkout
 import com.pedrohmsouza.sliced.data.SessionRepository
 import com.pedrohmsouza.sliced.domain.Fmt
 import com.pedrohmsouza.sliced.domain.WorkoutRules
@@ -41,11 +41,11 @@ data class HomeUiState(
 class HomeViewModel(
     private val programs: Flow<ProgramSource>,
     private val sessionRepo: SessionRepository,
-    private val draftRepo: DraftRepository,
+    private val active: ActiveWorkout,
     private val now: () -> Long,
 ) : ViewModel() {
 
-    val uiState: StateFlow<HomeUiState> = combine(programs, sessionRepo.sessions, draftRepo.draft) { program, sessions, draft ->
+    val uiState: StateFlow<HomeUiState> = combine(programs, sessionRepo.sessions, active.draft) { program, sessions, draft ->
         buildState(program, sessions, draft?.let { DraftBanner(it.treino, Fmt.hhmm(it.startedAt)) })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -65,10 +65,9 @@ class HomeViewModel(
     /** Cria o rascunho e só então avisa a tela para navegar. */
     fun start(treinoId: String, onStarted: () -> Unit) {
         viewModelScope.launch {
-            if (draftRepo.draft.first() == null) {
-                val treino = programs.first().treino(treinoId) ?: return@launch
-                draftRepo.save(WorkoutRules.newDraft(treino, sessionRepo.sessions.first(), now()))
-            }
+            val treino = programs.first().treino(treinoId) ?: return@launch
+            val sessions = sessionRepo.sessions.first()
+            active.start { WorkoutRules.newDraft(treino, sessions, now()) }
             onStarted()
         }
     }
@@ -77,7 +76,7 @@ class HomeViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val c = this.container
-                HomeViewModel(c.programs.program, c.sessions, c.drafts, c.now)
+                HomeViewModel(c.programs.program, c.sessions, c.activeWorkout, c.now)
             }
         }
     }

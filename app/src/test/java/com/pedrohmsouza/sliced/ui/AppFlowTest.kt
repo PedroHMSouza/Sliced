@@ -42,7 +42,7 @@ class AppFlowTest {
         compose.onNode(hasText("Começar Treino", substring = true)).performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Finalizar")).fetchSemanticsNodes().isNotEmpty() }
 
-        val draft = runBlocking { container.drafts.draft.first() }
+        val draft = container.activeWorkout.draft.value
         assertNotNull(draft)
         val first = draft!!.exercises.first()
 

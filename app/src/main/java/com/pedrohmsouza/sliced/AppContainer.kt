@@ -7,6 +7,7 @@ import com.pedrohmsouza.sliced.ui.UserMessages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.pedrohmsouza.sliced.data.ActiveWorkout
 import com.pedrohmsouza.sliced.data.DraftRepository
 import com.pedrohmsouza.sliced.data.ExerciseMediaStore
 import com.pedrohmsouza.sliced.data.MediaFiles
@@ -40,6 +41,11 @@ class AppContainer(private val context: Context) {
 
     /** Escopo que vive o app inteiro: para gravações que não podem ser canceladas ao sair da tela. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Treino em andamento: um dono só (tela de treino + fechamento automático de 12 h). */
+    val activeWorkout: ActiveWorkout by lazy {
+        ActiveWorkout(drafts, sessions, programs.program, now, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+    }
 
     /** Timer de descanso: um só para o app todo (a barra e a notificação mostram o mesmo). */
     val restTimer: RestTimer by lazy {

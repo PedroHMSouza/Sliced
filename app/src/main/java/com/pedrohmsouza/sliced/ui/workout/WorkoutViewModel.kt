@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.pedrohmsouza.sliced.R
-import com.pedrohmsouza.sliced.data.DraftRepository
+import com.pedrohmsouza.sliced.data.ActiveWorkout
 import com.pedrohmsouza.sliced.data.SessionRepository
 import com.pedrohmsouza.sliced.domain.Fmt
 import com.pedrohmsouza.sliced.domain.WorkoutRules
@@ -21,15 +21,12 @@ import com.pedrohmsouza.sliced.model.Session
 import com.pedrohmsouza.sliced.model.Treino
 import com.pedrohmsouza.sliced.ui.UserMessages
 import com.pedrohmsouza.sliced.ui.container
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -70,17 +67,14 @@ interface RestControl {
 class WorkoutViewModel(
     programs: Flow<ProgramSource>,
     private val sessionRepo: SessionRepository,
-    private val draftRepo: DraftRepository,
+    /** Dono do treino em andamento (vive o app inteiro; ver [ActiveWorkout]). */
+    private val active: ActiveWorkout,
     private val messages: UserMessages,
     private val rest: RestControl,
     private val now: () -> Long,
-    /** Escopo do app: as gravações terminam mesmo que a tela feche no meio. */
-    private val appScope: CoroutineScope,
 ) : ViewModel() {
 
-    /** Fonte da verdade do treino em andamento enquanto a tela está aberta. */
-    private val draft = MutableStateFlow<Draft?>(null)
-    private val loaded = MutableStateFlow(false)
+    private val draft: StateFlow<Draft?> = active.draft
     private data class Flags(val sheet: Boolean = false, val saving: Boolean = false, val closed: Boolean = false)
     private val flags = MutableStateFlow(Flags())
 
@@ -93,30 +87,8 @@ class WorkoutViewModel(
     private val events = Channel<WorkoutEvent>(Channel.BUFFERED)
     val eventFlow: Flow<WorkoutEvent> = events.receiveAsFlow()
 
-    /**
-     * Fila de gravação do rascunho. CONFLATED guarda só o pedido mais recente: se a pessoa
-     * digitar rápido, gravamos o estado final sem enfileirar dezenas de escritas. Um único
-     * consumidor garante a ordem (um "salvar" antigo nunca sobrescreve um mais novo).
-     */
-    private sealed interface Write { data class Save(val d: Draft) : Write; data object Clear : Write }
-    private val writes = Channel<Write>(Channel.CONFLATED)
-
-    init {
-        appScope.launch {
-            for (w in writes) when (w) {
-                is Write.Save -> draftRepo.save(w.d)
-                Write.Clear -> draftRepo.clear()
-            }
-        }
-        viewModelScope.launch {
-            program.filterNotNull().first()
-            draft.value = draftRepo.draft.first()
-            loaded.value = true
-        }
-    }
-
-    val uiState: StateFlow<WorkoutUiState> = combine(draft, sessions, loaded, flags, program) { d, s, isLoaded, f, p ->
-        if (d == null || p == null) return@combine WorkoutUiState(loading = !isLoaded, closed = f.closed)
+    val uiState: StateFlow<WorkoutUiState> = combine(draft, sessions, active.loaded, flags, program) { d, s, isLoaded, f, p ->
+        if (d == null || p == null) return@combine WorkoutUiState(loading = !isLoaded || p == null, closed = f.closed)
         WorkoutUiState(
             loading = false,
             draft = d,
@@ -135,12 +107,7 @@ class WorkoutViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkoutUiState())
 
-    private fun edit(transform: (Draft) -> Draft) {
-        val current = draft.value ?: return
-        val next = transform(current).copy(updatedAt = now())
-        draft.value = next
-        writes.trySend(Write.Save(next))
-    }
+    private fun edit(transform: (Draft) -> Draft) = active.edit(transform)
 
     fun onFieldChange(exerciseIndex: Int, setIndex: Int, key: FieldKey, raw: String) {
         val clean = Fmt.sanitize(raw, key)
@@ -208,21 +175,15 @@ class WorkoutViewModel(
 
     private fun closeDraft() {
         flags.value = Flags(closed = true)
-        draft.value = null
-        writes.trySend(Write.Clear)
+        active.clear()
         rest.stop()
-    }
-
-    override fun onCleared() {
-        // Fecha a fila: o consumidor (no escopo do app) ainda grava o último pedido e termina.
-        writes.close()
     }
 
     companion object {
         fun factory(rest: RestControl) = viewModelFactory {
             initializer {
                 val c = this.container
-                WorkoutViewModel(c.programs.program, c.sessions, c.drafts, c.messages, rest, c.now, c.appScope)
+                WorkoutViewModel(c.programs.program, c.sessions, c.activeWorkout, c.messages, rest, c.now)
             }
         }
     }

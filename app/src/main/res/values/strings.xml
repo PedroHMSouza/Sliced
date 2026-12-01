@@ -105,6 +105,8 @@
     <string name="msg_saved">Treino %1$s salvo · %2$d min</string>
     <string name="msg_save_failed">Não foi possível salvar agora. Seu treino continua aqui; tente de novo em instantes.</string>
     <string name="msg_discarded">Treino descartado</string>
+    <string name="msg_auto_finished">O Treino %1$s ficou aberto por mais de 12 h e foi finalizado sozinho com %2$d h de duração.</string>
+    <string name="msg_auto_discarded">O Treino %1$s ficou aberto por mais de 12 h sem séries marcadas e foi descartado.</string>
     <string name="msg_deleted">Treino apagado</string>
     <string name="msg_delete_failed">Não foi possível apagar agora. Tente de novo.</string>
 
